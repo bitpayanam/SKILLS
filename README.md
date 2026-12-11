@@ -10,7 +10,7 @@ Each skill lives in `skills/<name>/SKILL.md`, in the open **Agent Skills** forma
 
 | Skill | What it does |
 |---|---|
-| [spec-study-pack](skills/spec-study-pack/SKILL.md) | Turns a technical specification (AUTOSAR SWS or any standard/spec PDF) into numbered study notes (00–07 + README), a coverage ledger of every requirement, a slide deck covering every feature, and a study-hours estimate. Completeness and correctness come first. |
+| [spec-study-pack](skills/spec-study-pack/SKILL.md) | Turns a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes (00–07 and more as needed), a coverage ledger of every requirement, a slide deck covering every feature, and a study-hours estimate. Completeness and correctness come first; the outline is a floor, not a ceiling. |
 
 ## Install
 

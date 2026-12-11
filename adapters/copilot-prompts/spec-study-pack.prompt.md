@@ -1,15 +1,28 @@
 ---
-description: "Turn a technical specification (AUTOSAR SWS or any standard/spec PDF) into a numbered study-notes set, a slide deck covering every feature, and a study-hours estimate."
+description: "Turn a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes, a coverage ledger, slides covering every feature, and a study-hours estimate."
 ---
 <!-- Generated from skills/spec-study-pack/SKILL.md by scripts/build-adapters.py. Edit the SKILL.md, not this file. -->
 
 # Spec study pack
 
-Produce, from one specification document, the same learning package that was built for AUTOSAR COM and PduR:
+Produce, from one specification document, the same learning package that was built for AUTOSAR COM and PduR. Every package (one per module) contains all four of these:
 
-1. `analysis/<topic>/README.md` plus numbered notes `00`–`07`
-2. A slide deck that covers every feature
-3. An estimate of the study hours, broken down per note
+1. `analysis/<topic>/README.md` plus numbered notes `00`–`07` (the minimum; add more, see below)
+2. `analysis/<topic>/coverage.md`: the ledger of every requirement ID and item in the spec
+3. A slide deck that covers every feature
+4. An estimate of the study hours, broken down per note
+
+For a stack of specifications (for example the whole AUTOSAR Ethernet stack), build **one package per module**, working bottom-up (drivers before interfaces, interfaces before protocols, protocols before services), so each package can lean on the ones below it. Each module gets its own complete package; never fold two modules into one package to save time.
+
+## Quality over size: going beyond the outline is expected
+
+The `00`–`07` outline, the slide outline and the hour ranges below are a **floor, not a ceiling**. Going beyond them is totally acceptable, and expected whenever the spec has more to teach:
+
+- Add notes `08`, `09`, … (or split `02`–`05` into `02a`, `02b`, …) when a module has more core mechanisms than fit one note each. Keep the numbering in reading order and update the README table.
+- Let notes, slide decks, self-tests and hour estimates grow as large as the spec requires. A long, correct, complete package always beats a short one.
+- Never trim, merge or skip content to stay inside the outline, a page count, a slide count or a time budget. If something has to give, it is speed, never quality.
+- Quality means: every claim verified against the spec text, every ID cited, every table complete, diagrams and worked examples that actually teach, and Practice notes clearly separated from normative text.
+- If a module is too large to finish well in one pass, deliver it in well-finished parts (for example notes first, then slides) rather than a rushed whole, and say what is still to come.
 
 ## Completeness and correctness come first (non-negotiable)
 
@@ -51,7 +64,9 @@ Default outline. Rename the files to fit the document:
 | 05-control-…-and-config | Lifecycle, control APIs, optional features, errors (codes and values), multicore, the configuration model as a tree, and how it links to neighbouring modules |
 | 06-troubleshooting-mindmap.md | Symptom mind map, a 5-question triage order, a symptom → cause → fix → requirement table, and "explain it" blurbs |
 | 07-self-test.md | About 40–50 questions with `<details>` answers, grouped by note, ending with scenario drills |
-| README.md | Reading-order table (Step, File, Goal, Time), a slides link, and sources and coverage |
+| 08+ (optional) | Extra notes whenever the spec has more mechanisms, features or protocols than fit above: one main mechanism per file |
+| coverage.md | The coverage ledger: every ID and item → note/section → status |
+| README.md | Reading-order table (Step, File, Goal, Time), a slides link, a coverage.md link with the counts, and sources and coverage |
 
 Rules:
 
@@ -63,7 +78,7 @@ Rules:
 ## Step 3: build the slides
 
 - If a Slides artifact type is available, build the deck from it, so that it can be presented and exported to PPTX or PDF. Also commit a self-contained `analysis/<topic>/slides/index.html` to the repo: inline the deck CSS and all `<section>`s, and add a small viewer (scale 1920×1080 to the window, arrow or click navigation, F for full screen, N for speaker notes).
-- Deck outline: a cover, a map or agenda, one section per note (02–05), troubleshooting (triage and a symptom table), the study plan, and takeaways. Every feature in the coverage ledger gets a slide or a row on a slide. There is no upper slide limit: split dense topics rather than drop details. Use one idea per slide and put requirement IDs on the slides.
+- Deck outline: a cover, a map or agenda, one section per note (02–05, plus any 08+ notes), troubleshooting (triage and a symptom table), the study plan, and takeaways. Every feature in the coverage ledger gets a slide or a row on a slide. There is no upper slide limit: split dense topics rather than drop details. Use one idea per slide and put requirement IDs on the slides.
 - Put the full detail tables (every API, error and parameter) in appendix slides if they don't fit in the main flow.
 - Check the layout before handing over. Render it headless (`google-chrome --headless --dump-dom` with a probe script that measures each section's content bottom against 952 px), and screenshot 3–4 dense slides.
 
@@ -84,6 +99,8 @@ Per note, using the prior knowledge that was given:
 - Control and configuration: about 2–3 h each
 - Spec sequence diagrams: about 1.5–2 h
 - Playbook and self-test: about 2 h
+
+These are starting points: a long or dense module gets more hours, and every extra note (08+) gets its own row. Never shrink an estimate to look tidy.
 
 Give a total for solid understanding, plus separate hands-on hours for configuring the module confidently, plus a spaced-review plan (day 1, 3, 7, 30). Put the table in note 00 §5 and on a slide.
 
