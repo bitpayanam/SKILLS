@@ -1,16 +1,20 @@
 ---
-description: "Turn a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes, a coverage ledger, slides covering every feature, and a study-hours estimate."
+description: "Turn a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes, a coverage ledger, slides, generated reference tables, a configuration knowledge base, and a study-hours estimate."
 ---
 <!-- Generated from skills/spec-study-pack/SKILL.md by scripts/build-adapters.py. Edit the SKILL.md, not this file. -->
 
 # Spec study pack
 
-Produce, from one specification document, the same learning package that was built for AUTOSAR COM and PduR. Every package (one per module) contains all four of these:
+Produce, from one specification document, the same learning package that was built for AUTOSAR COM and PduR. Every package (one per module) contains all of these:
 
 1. `analysis/<topic>/README.md` plus numbered notes `00`–`07` (the minimum; add more, see below)
 2. `analysis/<topic>/coverage.md`: the ledger of every requirement ID and item in the spec
 3. A slide deck that covers every feature
 4. An estimate of the study hours, broken down per note
+5. Generated reference appendices `A1` (every API), `A2` (every type), `A3` (every configuration container and parameter)
+6. When the spec has a configuration chapter: a configuration-automation knowledge base `kb/<topic>/` (Step 3a)
+7. An editable PowerPoint deck `analysis/<topic>/slides/<topic>-<release>.pptx` with presenter notes on every slide (Step 3)
+8. A beginner-to-expert layer: reading tracks, an *In plain words* box per note, start-here slides and three-layer presenter notes (Step 2b)
 
 For a stack of specifications (for example the whole AUTOSAR Ethernet stack), build **one package per module**, working bottom-up (drivers before interfaces, interfaces before protocols, protocols before services), so each package can lean on the ones below it. Each module gets its own complete package; never fold two modules into one package to save time.
 
@@ -30,13 +34,25 @@ Detail and correctness matter more than length. A note may run well past 15 page
 
 - **Cover every requirement.** Build a coverage ledger before you write: list every requirement ID in the document (`SWS_…`, `SWS_…_CONSTR_…`, `ECUC_…`, `SRS_…` traces, Draft items), every API, every type, every error code, every configuration container and parameter, and every sequence diagram. Assign each item to a note section. Keep the ledger as `analysis/<topic>/coverage.md`, with columns ID → note/section → status (covered / not applicable, and why / not readable, and in which release).
 - **Leave no gaps at the end.** Before delivering, diff the ledger against the notes (grep each ID). Every ID must appear at least once, or have a written reason. Report the counts in the README: total items, covered, not applicable, unreadable.
+- **Coverage counts in the study notes, not only in A1–A3.** After the ledger run, list items whose only locations are A-files and close them in the notes: the generated container index (`container_index.py`) in the configuration note names every ECUC definition; basic and imported types go in the errors/types note; API switches go next to their API. Target: 0 items covered only by the references.
 - **Use exact wording for normative behaviour.** Paraphrase closely and keep each condition, exception and note, including the "Note:" text under requirements and the footnotes, numbers, units, ranges, defaults, multiplicities and service IDs. Don't generalise "shall" into "usually".
 - **Cover chapter 10 completely.** Give one row per container and parameter: name, ECUC ID, type, range or literals, default, multiplicity, configuration class, and dependencies or constraints.
 - **Cover chapter 8 completely.** Give one block per API: signature, service ID, sync/async, reentrancy, parameters, return values, and every DET check.
-- **Describe every sequence diagram.** Walk through each chapter 9 diagram step by step, as an ASCII sequence.
+- **Describe every sequence diagram.** Walk through each chapter 9 diagram step by step, as an ASCII sequence. Some specs have none (e.g. the Eth driver's chapter 9 only points to EthIf): then say so in the README and draw your own sequences from the requirements, labelled as such.
+- **When the spec contradicts itself, follow the requirements.** Examples, figure captions and error tables are sometimes wrong (swapped names, typos in error codes, errors used but never listed). Record each one as a *spec oddity* in the note and the README; never silently "fix" or copy it.
 - **Verify, never guess.** Check every requirement ID, value and name against the text you read. If you can't verify something, don't state it as fact. Mark it **(unverified, check in <release> PDF)** and list it in the README.
-- **Run a second pass for correctness.** After drafting, re-read the spec chapter by chapter against the notes, fix any mismatch, and record in the README that the review was done.
+- **Run a second pass for correctness.** After drafting, re-read the spec chapter by chapter against the notes, fix any mismatch, and record in the README that the review was done. Also run a mechanical check: every requirement ID, ECUC parameter name and API name cited in the notes must exist in the parsed definitions (only deliberately cited *deleted* IDs and numeric values may remain).
+- **Practice notes are not memory dumps.** A Practice note gives integration experience or an interpretation, clearly labelled; it never states a parameter name, API or behaviour of another module as fact unless it was read. Remove such claims or mark them unverified.
 - **Never fill gaps from memory.** Use only the document, or a named older release of it, and say which.
+
+## Teach every level, from beginner to expert
+
+The same package must work for someone new to the field and for a reviewer of driver code. Depth stays; add layers on top of it:
+
+- **Primer** (once per stack, e.g. `analysis/ethernet-primer.md`): the field's basics in plain words with pictures/analogies, a table of the stack's modules and packs, how to read the spec format, and a glossary. General background only; normative claims stay in the notes with their IDs.
+- **Tracks** in note 00 §0: a table Beginner / Practitioner / Expert → who, what to read, what to skip on the first pass, hours.
+- **In plain words** box (2–4 sentences, an image or analogy, no IDs) at the top of every note.
+- **Slides**: two start-here slides after the map ("in plain words" with an analogy; "your path" per level) and presenter notes on **every** slide in three layers: *Say* (what to present), *Beginner* (plain words), *Expert* (spec detail, pitfalls, oddities). Notes follow the same verification rules as the notes: nothing unverified, practice labelled.
 
 ## Inputs to settle first (ask once, only for what is missing)
 
@@ -47,7 +63,13 @@ Detail and correctness matter more than length. A note may run well past 15 page
 
 ## Step 1: get the text and record your coverage
 
-- Download the PDF and extract the text (`pdftotext -layout`). If the host is blocked, try a web fetch. Fetched text is often truncated (for example about 120k characters), so check where it ends.
+- Test the download host first (`curl -sS -o /dev/null -w "%{http_code}"`). If the shell is blocked (e.g. autosar.org), ask the user once to allow the domain or attach the PDFs; a web fetch is only the last resort, because fetched text is truncated (about 120k characters) and whole chapters go unread.
+- Download the PDF (for AUTOSAR: `https://www.autosar.org/fileadmin/standards/<release>/CP/AUTOSAR_CP_<SWS_Name>.pdf`; the release overview `AUTOSAR_CP_TR_ReleaseOverview.pdf` lists the exact names) and extract the text (`pdftotext -layout`).
+- Use and extend the repo's `tools/spec/` scripts rather than re-inventing them: `clean.py` (drop page headers, squeeze blanks) then `flatten.py` (drop blank lines and change bars), `defs.py` (ledger of defined IDs), `reqtext.py` (one requirement per line, for grepping), `ecuc_parse.py` (chapter 10 → JSON), `api_parse.py` (chapter 8 tables → JSON), `coverage.py --names <ecuc.json> <api.json>` (ledger; also counts a parameter or API named in backticks), `gen_<topic>_refs.py` + `<topic>_extra.py` (A1–A3 + KB paramdef; hand-checked per-API text lives in the extra file), `container_index.py` (every container with its parameters, for the configuration note). Validate each parse: every container's included parameters must resolve, enum literals must be complete (including literals wrapped onto the next line), hyphenated line-break names must be joined, parameters shared by several containers keep all their parents, and a container's status comes from its own header, not from a row tag (`Tags: atp.Status=draft` belongs to a parameter row).
+- Appendix A varies between documents ("Not applicable requirements" may be missing; the history may start with "Change History"); end the ledger at whichever comes first.
+- Write the release history from the change-history appendix itself (added / changed / deleted per release, SWS and ECUC separately), never from memory, and re-check it in the second pass.
+- Read narrative chapters (1–7, chapter 8 requirement text) in full; let the parsers carry the big tables (types, API tables, chapter 10) so they are complete and exact.
+- Build the ledger from the IDs **defined** in the body (an ID at the start of a line, before Appendix A), deduplicated, with status (Draft / Obsolete) read only from the lines before the requirement's opening bracket. Appendix B's deleted IDs are not ledger items; cite them in the release notes. The coverage grep must accept the short `[xxxxx]` form for `SWS_` IDs and the full form for `ECUC_` IDs.
 - Get the table of contents, the glossary, the limitations chapter and the change history first. They set the outline and the "what's new in this release" box.
 - If only part of the target release can be read, fill the gaps from the nearest older release of the same document (requirement IDs are usually stable), and mark each claim you could not check against the target release with **(check in the <release> PDF)**.
 - Keep a note of exactly which chapters were read from which release. It goes in the README under "Sources and coverage". Never present unread chapters as read.
@@ -65,6 +87,9 @@ Default outline. Rename the files to fit the document:
 | 06-troubleshooting-mindmap.md | Symptom mind map, a 5-question triage order, a symptom → cause → fix → requirement table, and "explain it" blurbs |
 | 07-self-test.md | About 40–50 questions with `<details>` answers, grouped by note, ending with scenario drills |
 | 08+ (optional) | Extra notes whenever the spec has more mechanisms, features or protocols than fit above: one main mechanism per file |
+| A1-api-reference.md | Generated from the parsed chapter 8: one block per API with every field, the general DET checks that apply to its signature, and the function-specific requirements (hand-checked) |
+| A2-type-reference.md | Generated: every type with literals, values and fields |
+| A3-configuration-reference.md | Generated from the parsed chapter 10: container tree, then one row per parameter (full ECUC ID, type, multiplicity, range/literals/target, default, config class, status) and its description and dependency |
 | coverage.md | The coverage ledger: every ID and item → note/section → status |
 | README.md | Reading-order table (Step, File, Goal, Time), a slides link, a coverage.md link with the counts, and sources and coverage |
 
@@ -75,12 +100,33 @@ Rules:
 - Cross-link sibling packages with relative paths (for example `../com/01-….md`).
 - Add the new topic to the top-level README's module table and layout tree.
 
+## Step 2b: add the beginner layer
+
+- Put the plain-words boxes and the note-00 track table in `tools/spec/levels.json` and apply them with `tools/spec/levels.py analysis tools/spec/levels.json` (idempotent; boxes sit above the track table).
+- Write the primer once per stack before the first pack and link it from every note 00 and README.
+
+## Step 3a: build the configuration knowledge base (when the spec has a configuration chapter)
+
+The notes explain *why*; the knowledge base says *what is allowed* in a form a tool or agent can use.
+
+- `kb/<topic>/<topic>-paramdef-<release>.json`: every chapter 10 definition (ID, kind, parent, multiplicity, range, literals, default, regex, reference target, config classes, description, dependency), generated, never typed.
+- `kb/<topic>/<topic>_rules.py`: one check function per SWS constraint (`…_CONSTR_…`) and per ECUC dependency text, each tagged with its ID. Rules that need hardware or another module's configuration report INFO unless the fact is supplied (`"hw": {…}`). Number the rules as in the configuration note and keep a catalogue `kb/<topic>/<topic>-constraints.md` (rule → source → automated? → function).
+- Reuse the module-agnostic engine `tools/ecuc/ecuc_kb.py` (`explain`, `validate` JSON or ECUC ARXML, `generate` ARXML, `skeleton`); do not fork it per module.
+- `kb/<topic>/examples/`: the configuration note's worked example as compact JSON (must validate with 0 errors) plus a deliberately broken copy that makes every rule family fire; generate the ARXML and validate it again (round trip).
+- `kb/<topic>/selftest.py`: asserts the above; add the module to `kb/README.md`.
+
 ## Step 3: build the slides
 
 - If a Slides artifact type is available, build the deck from it, so that it can be presented and exported to PPTX or PDF. Also commit a self-contained `analysis/<topic>/slides/index.html` to the repo: inline the deck CSS and all `<section>`s, and add a small viewer (scale 1920×1080 to the window, arrow or click navigation, F for full screen, N for speaker notes).
 - Deck outline: a cover, a map or agenda, one section per note (02–05, plus any 08+ notes), troubleshooting (triage and a symptom table), the study plan, and takeaways. Every feature in the coverage ledger gets a slide or a row on a slide. There is no upper slide limit: split dense topics rather than drop details. Use one idea per slide and put requirement IDs on the slides.
 - Put the full detail tables (every API, error and parameter) in appendix slides if they don't fit in the main flow.
-- Check the layout before handing over. Render it headless (`google-chrome --headless --dump-dom` with a probe script that measures each section's content bottom against 952 px), and screenshot 3–4 dense slides.
+- Deck HTML pitfalls: put a real space between adjacent inline spans (two requirement-ID spans render as `0041600309` otherwise, and the Slides type drops inline margins); HTML-escape names in angle brackets (`<EthSwtLinkUpCallout>` vanishes as a tag); re-run the probe after every content change, because a wider line can push a slide over.
+- Start-here slides and presenter notes live in `analysis/<topic>/slides/extras.json` (`insert_after` + `notes` for every slide id) and are applied with `tools/slides/augment_deck.py` (idempotent; it fails if a slide has no note).
+- **PowerPoint**: `tools/slides/extract_layout.py index.html layout.json` (measures every text block, table and box in Chrome) then `PPTX_SKILL_DIR=<pptx skill> node tools/slides/build_pptx.js layout.json slides/<topic>-<release>.pptx --title …` (native editable text, tables, shapes, sections from the eyebrows, one title placeholder per layout, notes from the asides, theme applied). Then `validate.py`, `slide_text.py` (every slide has notes), render to images (`soffice.py` → `pdftoppm`) and check every slide in contact sheets; long titles are shrunk to one line, two-line titles keep their measured box. Load the pptx skill before building.
+- Check the layout before handing over with `tools/slides/probe_deck.py` (Playwright + Chrome): measure only **leaf** elements (text, cells, code blocks), because `flex:1` containers stretch to the slide edge and look like overflow; then screenshot 3–4 dense slides through the deck's own `show(n)` and wait about 1.2 s, or the fade-in animation leaves them blank.
+- Slides artifact type: one file per slide (`project/slides/<id>.html`, exactly one `<section>`), `project/deck.json` (order, sections, faces) and `project/deck.css` (the shared CSS without viewer rules such as `#stage`/`#hud`); no font below 24 px, so lift smaller sizes in the repo deck too. Send the index, CSS and cover first, then the rest in batches.
+- If the user also wants the notes as a Claude doc: convert the Markdown to `.docx` with pandoc and **import** it (never retype); remove backticks inside table rows first (code spans in table cells are dropped on import), turn relative links into their text and drop HTML comments. Put the primer first. One tab for the notes, one for A1–A3.
+- Republishing: build the artifact files with `tools/slides/to_slides_artifact.py` (keeps `deck.json` sections and fonts, notes as plain text). Before overwriting a Slides artifact or a doc tab, check it is still at the version your last publish created (list_artifacts `version`/`updated_at`); if someone edited it, keep their edits. A doc tab is refreshed by importing the new `.docx` as a new node and pointing the tab at it.
 
 ## Step 3b: run the completeness gate before you deliver
 
@@ -88,6 +134,11 @@ Rules:
 - Every API, error code and ECUC parameter appears in a table.
 - Every sequence diagram is walked through.
 - The README states the coverage counts and lists anything unverified.
+- The knowledge-base self-test passes and the worked example validates with 0 errors.
+- The deck probe reports no overflow.
+- No ledger item is covered only by A1–A3.
+- Every slide has Say/Beginner/Expert notes; the PPTX validates and its renders were checked.
+- Every note has its *In plain words* box and note 00 has the track table.
 - If any check fails, keep working. Don't deliver.
 
 ## Step 4: estimate the hours
@@ -106,5 +157,7 @@ Give a total for solid understanding, plus separate hands-on hours for configuri
 
 ## Step 5: deliver
 
-- Work on a branch, commit, and open a PR if one was asked for. In the PR body, say which chapters came from which release.
+- Work on a branch, commit, and open a PR if one was asked for. In the PR body, say which chapters came from which release. Open the PR with the REST API (`gh api repos/<owner>/<repo>/pulls -f title=… -f head=… -f base=<the repo's default branch, read with gh api> -F body=@file`); GraphQL `gh pr` commands may be unavailable.
+- For a stack of modules: keep `analysis/<stack>-PROGRESS.md` (module, pages, IDs, status, how to resume), push WIP commits after each milestone (ledger, notes, KB, slides), use one branch and PR per module, and, if the user asks for resumption after interruptions, schedule a resume check that reads the progress file. While earlier PRs are unmerged, stack each module's branch and PR on the previous module's branch (PR base = that branch) and say so in the PR body; a fix to an earlier module's files made on a later branch is listed in that PR too.
+- Commit the generator scripts with the outputs, and check that re-running them reproduces the committed A1–A3 and paramdef byte for byte.
 - In the reply, give the result first, then the hour breakdown, then any coverage gap in one short paragraph.
