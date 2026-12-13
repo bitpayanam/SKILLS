@@ -14,6 +14,16 @@ Each skill lives in `skills/<name>/SKILL.md`, in the open **Agent Skills** forma
 
 ## Install
 
+**Claude Code**, as a plugin (one step, Claude Code 2.1.275 or later; updates come with `/plugin update`):
+
+```text
+/plugin install bitpayanam-skills --marketplace bitpayanam/skills
+```
+
+The skills then run as `/bitpayanam-skills:<name>`.
+
+**Every tool**, from a clone:
+
 ```bash
 git clone https://github.com/bitpayanam/SKILLS.git && cd SKILLS
 ./scripts/install.sh user                      # for all your projects
@@ -57,4 +67,18 @@ Tools move fast: if a tool doesn't pick a skill up, check its current docs for t
    64 characters and equal to the folder name. `description` (at most 1024 characters) says what the skill
    does and when to use it.
 2. Run `python3 scripts/build-adapters.py` to regenerate `adapters/` (it also validates the frontmatter).
-3. Commit both.
+3. Optional, for the skill's page on https://bitpayanam.github.io/skills/: add `metadata` to the frontmatter
+   (all values are strings; lists are separated by `;`):
+
+   ```yaml
+   metadata:
+     version: "1"
+     status: "new"          # new, stable, experimental or retired
+     stage: "Learn"         # Learn, Build, Check or Share
+     area: "Automotive; Learning"
+     input: "What you give it; another input"
+     output: "What you get; another output"
+     example: "/name A first request to try"
+   ```
+
+4. Commit both. The site picks the change up on its next build.

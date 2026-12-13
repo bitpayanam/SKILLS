@@ -1,6 +1,14 @@
 ---
 name: "spec-study-pack"
 description: "Turn a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes, a coverage ledger, slides, generated reference tables, a configuration knowledge base, and a study-hours estimate."
+metadata:
+  version: "2"
+  status: "new"
+  stage: "Learn"
+  area: "Automotive; Learning"
+  input: "Spec PDF or its address; The exact release; What you already know"
+  output: "Numbered notes 00–07+; Coverage ledger; Slides, HTML and PowerPoint; Reference tables A1–A3; Configuration knowledge base; Study-hours estimate"
+  example: "/spec-study-pack Make a study pack (notes, slides, study hours) for the R25-11 CanIf SWS"
 ---
 
 # Spec study pack
