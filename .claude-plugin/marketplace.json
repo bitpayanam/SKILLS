@@ -1,14 +1,18 @@
 {
   "name": "bitpayanam",
   "description": "Reusable AI-agent skills, kept in one place and installable into the major AI coding tools.",
-  "owner": { "name": "Rakuram E", "url": "https://bitpayanam.github.io/skills/" },
+  "owner": {
+    "name": "Rakuram E",
+    "url": "https://bitpayanam.github.io/skills/"
+  },
   "plugins": [
     {
       "name": "bitpayanam-skills",
       "source": "./",
       "description": "Every skill in bitpayanam/SKILLS, as one plugin.",
       "homepage": "https://bitpayanam.github.io/skills/",
-      "repository": "https://github.com/bitpayanam/SKILLS"
+      "repository": "https://github.com/bitpayanam/SKILLS",
+      "license": "MIT"
     }
   ]
 }

@@ -1,6 +1,7 @@
 ---
 name: "spec-study-pack"
 description: "Turn a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes, a coverage ledger, slides, generated reference tables, a configuration knowledge base, and a study-hours estimate."
+license: MIT
 metadata:
   version: "3"
   status: "new"

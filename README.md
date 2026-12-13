@@ -82,3 +82,7 @@ Tools move fast: if a tool doesn't pick a skill up, check its current docs for t
    ```
 
 4. Commit both. The site picks the change up on its next build.
+
+## Licence
+
+[MIT](LICENSE): use, change and share the skills, keeping the copyright notice. The licence covers this repository only, not the specifications a skill reads or what you build from them; those keep their own terms.
