@@ -78,6 +78,21 @@ Depth stays; add layers on top of it:
 - **Labs** (`NN-hands-on-labs.md` + slides part "Practice"): a set-up table (no-hardware level with the KB; bench level), a configuration walkthrough of about six demo stops, 4–6 labs (goal, filter or tool view, steps with the result to **predict before running**, the requirement behind each step, check-yourself questions with answers), a filter or tool cheat sheet, sizing, and a vendor-release review checklist with IDs. One lab is always break-and-fix on the KB's broken example. Tool-specific or measured values are **Practice notes**.
 - Add both notes to the README table, the track table (via `levels.json`) and the hour estimate.
 
+## Step 0: check what this environment can do (before anything else)
+
+Tested with Claude Opus in Claude Code and claude.ai. Other agents and models (GitHub Copilot, OpenAI Codex, Gemini CLI, Cursor, Windsurf) can load this skill but have not been tested with it: when you run elsewhere, say so to the user and follow this step to the letter.
+
+- Build the pack from the spec's **extracted text**, never from what a model sees when it reads a PDF itself: that view can skip pages, tables and figures without saying so, and not every model reads PDFs at all.
+- Check, and report everything that is missing in one message:
+  - a shell you can run commands in;
+  - `pdftotext -v` (Poppler). If it is missing, ask the user to install it: Debian/Ubuntu `sudo apt install poppler-utils`, Fedora `sudo dnf install poppler-utils`, macOS `brew install poppler`, Windows `conda install -c conda-forge poppler` or a Poppler build with its `bin` folder added to `PATH`;
+  - `python3` (for `tools/spec/`) and `git` (for delivery).
+- Pandoc is not a fallback: it cannot read PDFs. It is used only later, to turn the finished Markdown notes into `.docx`.
+- When the user wants the spec as Markdown, with headings and tables kept, as a reading copy: `pip install pymupdf4llm`, then `python3 -c "import pathlib, pymupdf4llm; pathlib.Path('spec.md').write_text(pymupdf4llm.to_markdown('spec.pdf'))"`. Its licence is AGPL-3.0: fine for the user's own study material; check it before building it into a product. Still run `pdftotext -layout` for `tools/spec/`, whose parsers expect that layout.
+- A scanned PDF (pdftotext returns empty or garbled pages) needs OCR first: pymupdf4llm runs OCR when Tesseract is installed. Mark every claim taken from OCR text **(from OCR, check in the PDF)**.
+- No shell at all (a chat without code execution, an IDE agent without a terminal): do not build from the model's own view of the PDF. Ask the user to run one of the commands above on their computer and attach the `.txt` or `.md` (split by chapter if it is large), and list in the README which checks (`tools/spec/`, coverage, completeness gate) could not run.
+- Record in the pack's README which agent and model built it, and which tool and version extracted the text.
+
 ## Inputs to settle first (ask once, only for what is missing)
 
 - The document: a URL or a file, and its exact release or version.
@@ -88,7 +103,7 @@ Depth stays; add layers on top of it:
 ## Step 1: get the text and record your coverage
 
 - Test the download host first (`curl -sS -o /dev/null -w "%{http_code}"`). If the shell is blocked (e.g. autosar.org), ask the user once to allow the domain or attach the PDFs; a web fetch is only the last resort, because fetched text is truncated (about 120k characters) and whole chapters go unread.
-- Download the PDF (for AUTOSAR: `https://www.autosar.org/fileadmin/standards/<release>/CP/AUTOSAR_CP_<SWS_Name>.pdf`; the release overview `AUTOSAR_CP_TR_ReleaseOverview.pdf` lists the exact names) and extract the text (`pdftotext -layout`).
+- Download the PDF (for AUTOSAR: `https://www.autosar.org/fileadmin/standards/<release>/CP/AUTOSAR_CP_<SWS_Name>.pdf`; the release overview `AUTOSAR_CP_TR_ReleaseOverview.pdf` lists the exact names) and extract the text (`pdftotext -layout`; Step 0 checked that it is there).
 - Use and extend the repo's `tools/spec/` scripts rather than re-inventing them: `clean.py` (drop page headers, squeeze blanks) then `flatten.py` (drop blank lines and change bars), `defs.py` (ledger of defined IDs), `reqtext.py` (one requirement per line, for grepping), `ecuc_parse.py` (chapter 10 → JSON), `api_parse.py` (chapter 8 tables → JSON), `coverage.py --names <ecuc.json> <api.json>` (ledger; also counts a parameter or API named in backticks), `gen_<topic>_refs.py` + `<topic>_extra.py` (A1–A3 + KB paramdef; hand-checked per-API text lives in the extra file), `container_index.py` (every container with its parameters, for the configuration note). Validate each parse: every container's included parameters must resolve, enum literals must be complete (including literals wrapped onto the next line), hyphenated line-break names must be joined, parameters shared by several containers keep all their parents, and a container's status comes from its own header, not from a row tag (`Tags: atp.Status=draft` belongs to a parameter row).
 - Appendix A varies between documents ("Not applicable requirements" may be missing; the history may start with "Change History"); end the ledger at whichever comes first.
 - Write the release history from the change-history appendix itself (added / changed / deleted per release, SWS and ECUC separately), never from memory, and re-check it in the second pass.

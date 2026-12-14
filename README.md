@@ -12,6 +12,14 @@ Each skill lives in `skills/<name>/SKILL.md`, in the open **Agent Skills** forma
 |---|---|
 | [spec-study-pack](skills/spec-study-pack/SKILL.md) | Turns a technical specification (AUTOSAR SWS or any standard/spec PDF), or a whole stack of them, into per-module study packs: numbered notes (00–07 and more as needed), a coverage ledger of every requirement, a slide deck covering every feature (HTML and editable PowerPoint, presenter notes on every slide), generated reference tables for every API, type and configuration parameter, a configuration knowledge base, foundations and hands-on labs, and a study-hours estimate. Each pack takes a newcomer from theory through the spec and practice to expert level. Completeness and correctness come first; the outline is a floor, not a ceiling. |
 
+## Tested with, and what each skill needs
+
+| Skill | Tested with | Needs |
+|---|---|---|
+| spec-study-pack | Claude Opus in Claude Code and claude.ai | A shell with `pdftotext` (Poppler: `apt install poppler-utils`, `brew install poppler`, or `conda install -c conda-forge poppler` on Windows), Python 3 and git |
+
+The other tools can load the skills but have not been tested with them. The skills work from text extracted from the PDF, not from a model's own PDF reading, so a model without PDF support works too once `pdftotext` is installed; without a shell, convert the PDF yourself and attach the text (each skill's Step 0 says how). Pandoc cannot read PDFs: it is no substitute for `pdftotext`.
+
 ## Install
 
 **Claude Code**, as a plugin (one step, Claude Code 2.1.275 or later; updates come with `/plugin update`):
