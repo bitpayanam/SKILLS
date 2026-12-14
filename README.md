@@ -18,7 +18,7 @@ Each skill lives in `skills/<name>/SKILL.md`, in the open **Agent Skills** forma
 |---|---|---|
 | spec-study-pack | Claude Opus in Claude Code and claude.ai | A shell with `pdftotext` (Poppler: `apt install poppler-utils`, `brew install poppler`, or `conda install -c conda-forge poppler` on Windows), Python 3 and git |
 
-The other tools can load the skills but have not been tested with them. The skills work from text extracted from the PDF, not from a model's own PDF reading, so a model without PDF support works too once `pdftotext` is installed; without a shell, convert the PDF yourself and attach the text (each skill's Step 0 says how). Pandoc cannot read PDFs: it is no substitute for `pdftotext`.
+The other tools can load the skills but have not been tested with them. The skills work from text extracted from the PDF, not from a model's own PDF reading, so a model without PDF support works too once `pdftotext` is installed; without a shell, convert the PDF yourself and attach the text (each skill's Step 0 says how). One route needs only Word and pandoc: save the PDF as `.docx` in Word, then `pandoc spec.docx -t gfm -o spec.md`; check its tables and requirement IDs against the PDF.
 
 ## Install
 
