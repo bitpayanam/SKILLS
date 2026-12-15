@@ -29,6 +29,19 @@ The `00`–`07` outline, the slide outline and the hour ranges below are a **flo
 - Quality means: every claim verified against the spec text, every ID cited, every table complete, diagrams and worked examples that actually teach, and Practice notes clearly separated from normative text.
 - If a module is too large to finish well in one pass, deliver it in well-finished parts (for example notes first, then slides) rather than a rushed whole, and say what is still to come.
 
+## Keep token use low (never at the cost of quality)
+
+Spend tokens on reading the spec and writing the pack, not on overhead. None of these rules may cost coverage or correctness.
+
+- **Read the spec once, at the right size.** Extract and flatten the text, then read it in a few large ranges (whole chapters), not in many small slices; write what you learn into `<spec dir>/reading-notes.md` (facts, IDs, oddities) so later steps and resumed sessions read the notes, not the PDF again. Let the parsers carry the big tables; read their summaries, not their JSON.
+- **Print summaries, not dumps.** Shell commands print counts, the first lines, or only the mismatches (`| head`, `wc -l`, a `diff` of what changed); never print a whole JSON file, ledger or deck into the conversation.
+- **Write each file in one pass and don't read it back.** Plan a note's sections before writing it; edit with small targeted replacements; a write that succeeded needs no re-read.
+- **Generate, don't type.** Tables of APIs, types, parameters, ledgers, containers and reference appendices come from scripts; decks come from a deck module with builders; the Claude doc is imported from `.docx`. Copy the previous module's generator, deck module and KB as templates and change only what differs.
+- **Batch.** Independent tool calls go in one message; uploads and publishes go in a few large batches; look-checks use contact sheets (six slides per image) and re-check only the slides that changed.
+- **Resume from files, not from memory.** Keep `PROGRESS.md` current (step, line numbers of chapters, commands to re-create the work), so a new session or a scheduled resume starts from it with a few reads.
+- **Do the work yourself.** Don't hand steps to subagents (each one re-reads the context), don't re-run a passing check without a change, and don't re-render the PPTX or republish the artifact until the content is final.
+- **One module per session or slot** when the user schedules work in slots: finish it through the gate and stop, rather than starting the next module and leaving two half-done.
+
 ## Completeness and correctness come first (non-negotiable)
 
 Detail and correctness matter more than length. A note may run well past 15 pages, and a deck may have as many slides as it needs. Never drop or merge away a detail to keep things short.
