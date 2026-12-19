@@ -4,7 +4,7 @@ description: "Turn a technical specification (AUTOSAR SWS or any standard/spec P
 license: MIT
 compatibility: "Tested with Claude Opus in Claude Code and claude.ai; other agents and models are untested. Needs a shell with pdftotext (Poppler), Python 3 and git; without a shell the user converts the PDF to text and attaches it (Step 0)."
 metadata:
-  version: "10"
+  version: "11"
   status: "new"
   stage: "Learn"
   area: "Automotive; Learning"
@@ -186,7 +186,7 @@ The notes explain *why*; the knowledge base says *what is allowed* in a form a t
 ## Step 3: build the slides
 
 - **One source, three outputs.** Write each deck once, as a native Slides project made by a deck module in Python on the repository's slide kit (`tools/slides/native/kit.py`: `Deck(title, foot, sections)`, `d.add(id, eyebrow, title, body, key, talk, demo)`, and builders for cards, step rows, tables, layer stacks, stats, code, SVG sequence ladders, bit-field diagrams, state charts and flows). `d.write(out)` writes `project/deck.json`, `project/deck.css` and one `project/slides/<id>.html` per slide, with the speaker notes in its `<aside>`. Publish that project as the Slides artifact, build the repository's `analysis/<topic>/slides/index.html` from the same project (`tools/slides/native/to_repo.py <out> <index.html> "<title>"`), and build the PowerPoint from that page. Never keep the artifact, the repo deck and the PPTX as separate sources: they drift. **Never type a diagram as text.** A tree, a chain of boxes, a call sequence or a byte layout drawn with characters in `code()` (├ └ → ─►) is not a visual: use `kit.tree` (container trees with notes), `kit.graph` (boxes and arrows, fan-in/out, references), `kit.ladder` (call sequences), `kit.bytebar` (byte layouts), `kit.fields` (bit headers), `kit.formula` (formulas on a light card) or a table for condition → result rules. `code()` is only for real code, commands and raw dumps. `tools/slides/native/check_drawings.py <project>` fails a deck that breaks this; run it in the gate. A clean overflow check does not catch it: the blocks fit perfectly. The map slide uses `kit.map2(rows)`: two tables side by side, one part per row; a 4-column table that pairs two parts in one row reads as one section per row. Without a Slides artifact type, write the project anyway and build the page and the PPTX from it.
-- Deck outline: a cover, a map or agenda, two start-here slides, foundations (part 0) where there is a `00a`, one section per note (02–05, plus any 08+ notes), troubleshooting (triage and a symptom table), practice, the study plan, and takeaways. Every feature in the coverage ledger gets a slide or a row on a slide. There is no upper slide limit: split dense topics rather than drop details. Put requirement IDs on the slides; put the full detail tables (every API, error and parameter) in appendix slides if they don't fit in the main flow.
+- Deck outline: a cover, a map or agenda, two start-here slides, foundations (part 0) where there is a `00a`, one section per note (02–05, plus any 08+ notes), troubleshooting (triage and a symptom → cause → fix table), practice (labs) and the vendor review checklist, takeaways, and an appendix of spec oddities and ID tables. **The deck teaches the module, nothing else.** Follow the user's reference deck (the COM training deck ends on a configuration walkthrough, a delivery checklist, pitfalls, the errors to check and what to take away): no study-plan or hours slide, no recipes or engine slide, no sources/coverage or "what this deck is built on" slide, and no pack figures (rule, self-test or recipe counts, coverage.md) on the map, the start-here slides, the takeaways or in the talk tracks. Hours belong in note 00 §5 and the README, coverage in `coverage.md`, recipes in the engine's module notes. Knowledge-base rules may appear where they teach configuration (the rules slides, the break-and-fix lab). Every feature in the coverage ledger gets a slide or a row on a slide. There is no upper slide limit: split dense topics rather than drop details. Put requirement IDs on the slides; put the full detail tables (every API, error and parameter) in appendix slides if they don't fit in the main flow.
 - **A deck that teaches, not a wall of tables.** Follow the user's reference deck (here the COM training deck): one idea per slide, the layout chosen for the idea (step rows for a procedure, a sequence ladder for a message exchange, a bit-field diagram for a header, a state chart for a state machine, cards for alternatives, a dark or accent statement slide to open a part), text at 24–32 px, titles on one line where possible. Draw flows and formats as SVG, never as ASCII art in a code block. A deck of tables and bullets is not acceptable even when every fact in it is right.
 - **House style**: every deck uses one style, taken from the user's own deck: its palette, its fonts (one for text and headings, a monospace one for eyebrows, code and IDs), a top band on every slide and one card style, kept in the kit's CSS. If the repository has no reference deck or template, ask for one; never invent a palette.
 - **Cover**: title and lead on the left; on the right the whole stack drawn **bottom to top** (drivers at the bottom, applications at the top), with **this module highlighted**; footer `Based on <spec>, release <R> · [Presenter name] · [Date]`. Draw the stack of the release the pack is built on: leave out modules that do not exist in it (R25-11 has no LdCom), and give a pack built on an older release that release's stack.
@@ -214,7 +214,7 @@ The notes explain *why*; the knowledge base says *what is allowed* in a form a t
 - No ledger item is covered only by A1–A3.
 - `check_drawings.py` reports no text drawings in the deck.
 - Every slide has KEY MESSAGE / TALK TRACK / NEXT notes (DEMO IN TOOL where something can be shown); the PPTX validates and its renders were checked.
-- The foundations note (where needed) and the labs note exist and are linked from the README, the track table and the study plan.
+- The foundations note (where needed) and the labs note exist and are linked from the README, the track table and the hour table in note 00.
 - Every note has its *In plain words* box and note 00 has the track table.
 - If any check fails, keep working. Don't deliver.
 
@@ -232,7 +232,7 @@ Per note, using the prior knowledge that was given:
 
 These are starting points: a long or dense module gets more hours, and every extra note (08+) gets its own row. Never shrink an estimate to look tidy.
 
-Give a total for solid understanding, plus separate hands-on hours for configuring the module confidently, plus a spaced-review plan (day 1, 3, 7, 30). Put the table in note 00 §5 and on a slide.
+Give a total for solid understanding, plus separate hands-on hours for configuring the module confidently, plus a spaced-review plan (day 1, 3, 7, 30). Put the table in note 00 §5 and the README, not in the deck.
 
 ## Step 5: deliver
 
