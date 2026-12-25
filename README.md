@@ -87,9 +87,16 @@ Tools move fast: if a tool doesn't pick a skill up, check its current docs for t
      input: "What you give it; another input"
      output: "What you get; another output"
      example: "/name A first request to try"
+     notice: "Optional: trademarks, terms of use"
    ```
 
 4. Commit both. The site picks the change up on its next build.
+
+## Names and terms of use
+
+AUTOSAR is a registered trademark of its owner; other names belong to theirs. They are used here only to say which documents a skill can read. This is an independent project, not affiliated with or endorsed by any of them, and it contains no specification text.
+
+A pack built from a specification repeats part of that document. Read the document's own terms before you share a pack: AUTOSAR's allow unmodified copies for information only, and ask for written permission for other uses.
 
 ## Licence
 

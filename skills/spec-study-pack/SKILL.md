@@ -4,12 +4,13 @@ description: "Turn a technical specification (AUTOSAR SWS or any standard/spec P
 license: MIT
 compatibility: "Tested with Claude Opus in Claude Code and claude.ai; other agents and models are untested. Needs a shell with pdftotext (Poppler), Python 3 and git; without a shell the user converts the PDF to text and attaches it (Step 0)."
 metadata:
-  version: "18"
+  version: "19"
   status: "new"
   stage: "Learn"
   area: "Automotive; Learning"
   input: "Spec PDF or its address; The exact release; What you already know"
   output: "Numbered notes 00–07+; Coverage ledger; Slides, HTML and PowerPoint, with speaker notes; Reference tables A1–A3; Configuration knowledge base; Foundations and hands-on labs; Study-hours estimate"
+  notice: "AUTOSAR is a registered trademark of its owner. This skill is an independent project, not affiliated with or endorsed by AUTOSAR. It contains no specification text: you bring the document, and its terms apply to what you build from it."
   example: "/spec-study-pack Make a study pack (notes, slides, study hours) for the R25-11 CanIf SWS"
 ---
 
@@ -115,10 +116,25 @@ Tested with Claude Opus in Claude Code and claude.ai. Other agents and models (G
 - No shell at all (a chat without code execution, an IDE agent without a terminal): do not build from the model's own view of the PDF. Ask the user to make the text on their computer (`pdftotext -layout`, pymupdf4llm, or Word then pandoc as above) and attach the `.txt` or `.md` (split by chapter if it is large), and list in the README which checks (`tools/spec/`, coverage, completeness gate) could not run.
 - Record in the pack's README which agent and model built it, and which tool and version extracted the text.
 
+## Names, copyright and terms of use
+
+A specification belongs to its publisher, and a pack built from it repeats part of it: requirement text, tables, names, figures. This is a precaution, not legal advice.
+
+- **Read the document's own disclaimer first** and record its terms in the pack's README (who owns it, what may be copied, for what purpose). Terms change between releases, so read them in the release you use. AUTOSAR's documents, for example, allow unmodified copies for information only, and ask for written permission for other uses and a licence for commercial use.
+- **A pack is private study material by default.** It is a reworked version, not an unmodified copy. Before it goes into a public repository or website, to a customer, into a paid course or anywhere outside the user's own study, tell the user what the terms say and ask them to confirm that they have the right. Never publish one unasked, and create artifacts and repositories for it as private.
+- **Never commit the PDF or its extracted text** to a public repository; link to the publisher's page. Keep the text in a folder that `.gitignore` lists.
+- **Use names only to say what the pack is about**: "a study pack for the AUTOSAR CanIf SWS", never "AUTOSAR study pack by …" or "official". No logos, no look that could pass for the publisher's own document, no claim of conformance or certification.
+- **Put this notice, filled in, at the end of the pack's README and of note 00, and in small type on the deck's last slide:**
+
+  > Independent study material, not affiliated with or endorsed by <publisher>. Based on <document>, release <release>, © its publisher; the original document is the only valid reference. <Names> are trademarks of their owners. For personal study: check the document's terms of use before sharing.
+
+  For AUTOSAR, name the trademark: "AUTOSAR is a registered trademark." Do the same for other names whose documents say so (ISO, IEEE, SAE and tool names included), and leave out what you could not check.
+
 ## Inputs to settle first (ask once, only for what is missing)
 
 - The document: a URL or a file, and its exact release or version.
 - Where the output goes: a repo folder (default `analysis/<topic>/`) and whether a PR is wanted.
+- Who will see the pack: only the user, a team, or the public. Anything beyond the user's own study needs the check in "Names, copyright and terms of use".
 - Prior knowledge to assume (for example "already studied the modules below this one"). This changes the depth and the hour estimate.
 - An existing sibling package to mirror. If the repo already has one (for example `analysis/<sibling>/`), read its README and two notes first and copy their headings, tone, table shapes and ID-citation style.
 
@@ -221,6 +237,7 @@ The notes explain *why*; the knowledge base says *what is allowed* in a form a t
 - Every ledger item is covered or has a reason.
 - Every API, error code and ECUC parameter appears in a table.
 - Every sequence diagram is walked through.
+- The notice (publisher, release, trademarks, not affiliated) is in the README, in note 00 and on the last slide, and no PDF or extracted text is in the commit.
 - The README states the coverage counts and lists anything unverified.
 - The knowledge-base self-test passes and the worked example validates with 0 errors.
 - Every slide was looked at in the viewer after its last change (no overflow, no wrapped code, no overlapping labels), and every requirement ID on the slides is in the ledger.
